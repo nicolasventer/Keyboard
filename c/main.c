@@ -1,11 +1,8 @@
 #include "keyboard.h"
-#include <stdbool.h>
 #include <stdio.h>
 
 int main(void)
 {
-	static const int ESC_KEY = 27;
-
 	keyboard_init();
 
 	printf("Reading keyboard input. Press ESC to exit.\n");
@@ -14,8 +11,14 @@ int main(void)
 		if (key_pressed())
 		{
 			int key = get_key();
-			if (key == ESC_KEY) break;
-			printf("Key pressed: %c\n", key);
+			if (key == KEY_ESC) break;
+			if (key == KEY_NONE) continue;
+
+			const char* name = key_to_string(key);
+			if (name != NULL)
+				printf("Key pressed: %s\n", name);
+			else
+				printf("Key pressed: %c\n", key);
 		}
 	}
 
