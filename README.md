@@ -1,6 +1,9 @@
 # Keyboard
 
-Single-header C and C++ library for reading terminal keys, including arrows, function keys, and editing keys, without waiting for Enter.
+C and C++ library for reading terminal keys, including arrows, function keys, and editing keys, without waiting for Enter.
+
+- **C++ Single Header** — [`cpp/Keyboard.hpp`](cpp/Keyboard.hpp)
+- **C (1 header and 1 source)** — [`c/keyboard.h`](c/keyboard.h) and [`c/keyboard.c`](c/keyboard.c)
 
 ## Features
 
@@ -9,7 +12,9 @@ Single-header C and C++ library for reading terminal keys, including arrows, fun
 - Special keys: Backspace, Tab, Enter, Esc, Up, Down, Left, Right, Home, End, Page Up, Page Down, Insert, Delete, F1–F12
 - `keyToString` / `key_to_string`
 - Fully cross-platform (Windows and Linux, macOS compatible)
-- Single header
+- Minimalist API
+- C and C++ implementation
+- Header-only C++
 
 <details open>
 <summary>C++</summary>
@@ -56,7 +61,7 @@ struct KeyInfo
 
 // On POSIX, leaves canonical mode and turns echo off, and saves the previous
 // terminal settings. The destructor calls cleanup(). On Windows, leaves console mode alone.
-Keyboard();
+Keyboard::Keyboard();
 
 // If bBlockingRead is false, returns immediately when no key is waiting.
 // If bBlockingRead is true, waits until a key is available.
@@ -65,14 +70,14 @@ Keyboard();
 // isKeyPressed is true when a key was consumed.
 // isKeyJustPressed is true when that key was not already pressed
 // with the same code on the previous sample.
-const KeyInfo& readKey(bool bBlockingRead);
+const KeyInfo& Keyboard::readKey(bool bBlockingRead);
 
 // Restores the terminal settings saved by the constructor. The destructor calls this.
-void cleanup();
+void Keyboard::cleanup();
 
 // POSIX only. Milliseconds to wait after Esc before reporting KEY_ESC. Default is 50.
 // On Windows this member is not declared.
-static int ESCAPE_TIMEOUT_MS;
+static int Keyboard::ESCAPE_TIMEOUT_MS;
 
 // Name of a control or special key, or nullptr for a printable character.
 const char* keyToString(int key);
@@ -86,6 +91,8 @@ const char* keyToString(int key);
 ## Example
 
 [c/main.c](c/main.c)
+
+Compile and link [`c/keyboard.c`](c/keyboard.c) with the program (`gcc -o main main.c keyboard.c` from `c/`).
 
 ```c
 #include "keyboard.h"
