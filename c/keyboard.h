@@ -14,6 +14,8 @@
 static struct termios oldt;
 #endif
 
+/* Characters and control keys keep their ASCII value (BS=8, Tab=9, LF=10, Esc=27).
+   Special keys start at 256. KEY_NONE means no recognized key. */
 enum Key
 {
 	KEY_NONE = -1,
@@ -47,6 +49,7 @@ enum Key
 	KEY_F12
 };
 
+/* Name of a special key, or NULL for a printable character. */
 static inline const char* key_to_string(int key)
 {
 	switch (key)
@@ -81,6 +84,7 @@ static inline const char* key_to_string(int key)
 	}
 }
 
+/* Enter arrives as '\n' or '\r'. Backspace arrives as 8 or 127 (DEL). */
 static int normalize_char(int c)
 {
 	if (c == '\n' || c == '\r') return KEY_ENTER;
@@ -89,6 +93,7 @@ static int normalize_char(int c)
 }
 
 #ifdef _WIN32
+/* Extended keys: _getch returns 0 or 224, then a scan code. */
 static int map_windows_scan(int scan)
 {
 	switch (scan)
@@ -119,7 +124,8 @@ static int map_windows_scan(int scan)
 	}
 }
 #else
-static const int ESCAPE_TIMEOUT_MS = 50;
+/* Milliseconds to wait after Esc before treating it as KEY_ESC. */
+static int ESCAPE_TIMEOUT_MS = 50;
 
 static int read_byte(void)
 {
@@ -144,6 +150,9 @@ static bool byte_ready(int timeout_ms)
 	return select(STDIN_FILENO + 1, &set, NULL, NULL, &timeout) > 0;
 }
 
+/* CSI: Esc [ ... final
+   final is A/B/C/D/H/F, or '~' with a numeric code (the first parameter).
+   Parameters after ';' are modifiers (Shift, Alt, Ctrl) and are ignored. */
 static int map_csi(int final_byte, int code)
 {
 	switch (final_byte)
@@ -183,6 +192,7 @@ static int map_csi(int final_byte, int code)
 	}
 }
 
+/* SS3: Esc O x, used by some terminals for arrows and F1-F4. */
 static int map_ss3(int c)
 {
 	switch (c)
@@ -201,6 +211,8 @@ static int map_ss3(int c)
 	}
 }
 
+/* After Esc: timeout -> KEY_ESC.
+   'O' -> SS3. '[' -> CSI. Anything else is not a known sequence. */
 static int read_escape_sequence(void)
 {
 	int second;
@@ -240,6 +252,7 @@ static int read_escape_sequence(void)
 			current = current * 10 + (c - '0');
 			continue;
 		}
+		/* Keep only the first parameter; that is the key code. */
 		if (c == ';')
 		{
 			if (first_param && in_number) code = current;
@@ -248,6 +261,7 @@ static int read_escape_sequence(void)
 			in_number = false;
 			continue;
 		}
+		/* 0x40-0x7E is a CSI final byte and ends the sequence. */
 		if (c >= 0x40 && c <= 0x7E)
 		{
 			if (first_param && in_number) code = current;
@@ -259,6 +273,8 @@ static int read_escape_sequence(void)
 }
 #endif
 
+/* POSIX: leave canonical mode and stop echoing, so each key is
+   available immediately. Windows console input already works this way. */
 void keyboard_init(void)
 {
 #ifndef _WIN32
@@ -272,6 +288,7 @@ void keyboard_init(void)
 #endif
 }
 
+/* Restore the terminal settings saved by keyboard_init. */
 void keyboard_cleanup(void)
 {
 #ifndef _WIN32
@@ -279,6 +296,7 @@ void keyboard_cleanup(void)
 #endif
 }
 
+/* True when a key is waiting. Does not consume it. */
 bool key_pressed(void)
 {
 #ifdef _WIN32
@@ -294,6 +312,7 @@ bool key_pressed(void)
 #endif
 }
 
+/* Blocks until a key is available, then returns the decoded key. */
 int get_key(void)
 {
 #ifdef _WIN32
@@ -308,6 +327,7 @@ int get_key(void)
 #endif
 }
 
+/* If a key is waiting, write it to *key and return true. */
 bool get_key_if_pressed(int* key)
 {
 	if (!key_pressed()) return false;
