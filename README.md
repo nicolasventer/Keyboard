@@ -146,3 +146,8 @@ const char* key_to_string(int key);
 ## Requirements
 
 No external dependencies.
+
+## License
+
+This project is licensed under the MIT License.
+See [`LICENSE`](LICENSE) for details.
