@@ -8,17 +8,15 @@ int main()
 	std::cout << "Reading keyboard input. Press ESC to exit.\n";
 	while (true)
 	{
-		if (keyboard.keyPressed())
-		{
-			int key = keyboard.getKey();
-			if (key == KEY_ESC) break;
-			if (key == KEY_NONE) continue;
+		const KeyInfo& info = keyboard.readKey(false);
+		if (!info.isKeyPressed) continue;
+		if (info.key == KEY_ESC) break;
+		if (info.key == KEY_NONE) continue;
 
-			if (const char* name = keyToString(key))
-				std::cout << "Key pressed: " << name << std::endl;
-			else
-				std::cout << "Key pressed: " << static_cast<char>(key) << std::endl;
-		}
+		if (const char* name = keyToString(info.key))
+			std::cout << "Key pressed: " << name << std::endl;
+		else
+			std::cout << "Key pressed: " << static_cast<char>(info.key) << std::endl;
 	}
 
 	return 0;

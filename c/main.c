@@ -8,18 +8,16 @@ int main(void)
 	printf("Reading keyboard input. Press ESC to exit.\n");
 	while (true)
 	{
-		if (key_pressed())
-		{
-			int key = get_key();
-			if (key == KEY_ESC) break;
-			if (key == KEY_NONE) continue;
+		const struct KeyInfo* info = read_key(false);
+		if (!info->is_key_pressed) continue;
+		if (info->key == KEY_ESC) break;
+		if (info->key == KEY_NONE) continue;
 
-			const char* name = key_to_string(key);
-			if (name != NULL)
-				printf("Key pressed: %s\n", name);
-			else
-				printf("Key pressed: %c\n", key);
-		}
+		const char* name = key_to_string(info->key);
+		if (name != NULL)
+			printf("Key pressed: %s\n", name);
+		else
+			printf("Key pressed: %c\n", info->key);
 	}
 
 	keyboard_cleanup();

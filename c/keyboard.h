@@ -49,6 +49,13 @@ enum Key
 	KEY_F12
 };
 
+struct KeyInfo
+{
+	int key;
+	bool is_key_pressed;
+	bool is_key_just_pressed;
+};
+
 /* Name of a special key, or NULL for a printable character. */
 static inline const char* key_to_string(int key)
 {
@@ -297,7 +304,7 @@ void keyboard_cleanup(void)
 }
 
 /* True when a key is waiting. Does not consume it. */
-bool key_pressed(void)
+static bool key_pressed(void)
 {
 #ifdef _WIN32
 	return _kbhit() != 0;
@@ -313,7 +320,7 @@ bool key_pressed(void)
 }
 
 /* Blocks until a key is available, then returns the decoded key. */
-int get_key(void)
+static int get_key(void)
 {
 #ifdef _WIN32
 	int c = _getch();
@@ -327,12 +334,31 @@ int get_key(void)
 #endif
 }
 
-/* If a key is waiting, write it to *key and return true. */
-bool get_key_if_pressed(int* key)
+/* Latest sample from read_key. Starts as KEY_NONE, not pressed. */
+static struct KeyInfo last_key_info = { KEY_NONE, false, false };
+
+/* If b_blocking_read is false, returns immediately when no key is waiting.
+   If b_blocking_read is true, waits until a key is available.
+   Consumes and decodes one key when one is available.
+   Updates last_key_info and returns a const pointer to it.
+   is_key_pressed is true when a key was consumed.
+   is_key_just_pressed is true when that key was not already pressed
+   with the same code on the previous sample. */
+const struct KeyInfo* read_key(bool b_blocking_read)
 {
-	if (!key_pressed()) return false;
-	*key = get_key();
-	return true;
+	if (!b_blocking_read && !key_pressed())
+	{
+		last_key_info.key = KEY_NONE;
+		last_key_info.is_key_pressed = false;
+		last_key_info.is_key_just_pressed = false;
+		return &last_key_info;
+	}
+
+	int key = get_key();
+	last_key_info.is_key_just_pressed = !last_key_info.is_key_pressed || key != last_key_info.key;
+	last_key_info.key = key;
+	last_key_info.is_key_pressed = true;
+	return &last_key_info;
 }
 
 #endif // KEYBOARD_H

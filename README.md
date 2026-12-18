@@ -29,17 +29,15 @@ int main()
 	std::cout << "Reading keyboard input. Press ESC to exit.\n";
 	while (true)
 	{
-		if (keyboard.keyPressed())
-		{
-			int key = keyboard.getKey();
-			if (key == KEY_ESC) break;
-			if (key == KEY_NONE) continue;
+		const KeyInfo& info = keyboard.readKey(false);
+		if (!info.isKeyPressed) continue;
+		if (info.key == KEY_ESC) break;
+		if (info.key == KEY_NONE) continue;
 
-			if (const char* name = keyToString(key))
-				std::cout << "Key pressed: " << name << std::endl;
-			else
-				std::cout << "Key pressed: " << static_cast<char>(key) << std::endl;
-		}
+		if (const char* name = keyToString(info.key))
+			std::cout << "Key pressed: " << name << std::endl;
+		else
+			std::cout << "Key pressed: " << static_cast<char>(info.key) << std::endl;
 	}
 
 	return 0;
@@ -49,18 +47,25 @@ int main()
 ## API
 
 ```cpp
+struct KeyInfo
+{
+	int key;
+	bool isKeyPressed;
+	bool isKeyJustPressed;
+};
+
 // On POSIX, leaves canonical mode and turns echo off, and saves the previous
 // terminal settings. The destructor calls cleanup(). On Windows, leaves console mode alone.
 Keyboard();
 
-// True when a key is waiting. Does not consume it.
-bool keyPressed();
-
-// Blocks until a key is available, then returns the decoded key.
-int getKey();
-
-// If a key is waiting, writes it to key and returns true. Otherwise returns false.
-bool getKeyIfPresseed(int& key);
+// If bBlockingRead is false, returns immediately when no key is waiting.
+// If bBlockingRead is true, waits until a key is available.
+// Consumes and decodes one key when one is available.
+// Updates the stored sample and returns a const reference to it.
+// isKeyPressed is true when a key was consumed.
+// isKeyJustPressed is true when that key was not already pressed
+// with the same code on the previous sample.
+const KeyInfo& readKey(bool bBlockingRead);
 
 // Restores the terminal settings saved by the constructor. The destructor calls this.
 void cleanup();
@@ -93,18 +98,16 @@ int main(void)
 	printf("Reading keyboard input. Press ESC to exit.\n");
 	while (true)
 	{
-		if (key_pressed())
-		{
-			int key = get_key();
-			if (key == KEY_ESC) break;
-			if (key == KEY_NONE) continue;
+		const struct KeyInfo* info = read_key(false);
+		if (!info->is_key_pressed) continue;
+		if (info->key == KEY_ESC) break;
+		if (info->key == KEY_NONE) continue;
 
-			const char* name = key_to_string(key);
-			if (name != NULL)
-				printf("Key pressed: %s\n", name);
-			else
-				printf("Key pressed: %c\n", key);
-		}
+		const char* name = key_to_string(info->key);
+		if (name != NULL)
+			printf("Key pressed: %s\n", name);
+		else
+			printf("Key pressed: %c\n", info->key);
 	}
 
 	keyboard_cleanup();
@@ -116,18 +119,25 @@ int main(void)
 ## API
 
 ```c
+struct KeyInfo
+{
+	int key;
+	bool is_key_pressed;
+	bool is_key_just_pressed;
+};
+
 /* On POSIX, leaves canonical mode and turns echo off, and saves the previous
    terminal settings. On Windows, leaves console mode alone. */
 void keyboard_init(void);
 
-/* True when a key is waiting. Does not consume it. */
-bool key_pressed(void);
-
-/* Blocks until a key is available, then returns the decoded key. */
-int get_key(void);
-
-/* If a key is waiting, writes it to *key and returns true. Otherwise returns false. */
-bool get_key_if_pressed(int* key);
+/* If b_blocking_read is false, returns immediately when no key is waiting.
+   If b_blocking_read is true, waits until a key is available.
+   Consumes and decodes one key when one is available.
+   Updates the stored sample and returns a const pointer to it.
+   is_key_pressed is true when a key was consumed.
+   is_key_just_pressed is true when that key was not already pressed
+   with the same code on the previous sample. */
+const struct KeyInfo* read_key(bool b_blocking_read);
 
 /* Restores the terminal settings saved by keyboard_init.
    Call this before the program exits. */

@@ -78,6 +78,13 @@ inline const char* keyToString(int key)
 	}
 }
 
+struct KeyInfo
+{
+	int key;
+	bool isKeyPressed;
+	bool isKeyJustPressed;
+};
+
 class Keyboard
 {
 public:
@@ -112,6 +119,34 @@ public:
 #endif
 	}
 
+	/* If bBlockingRead is false, returns immediately when no key is waiting.
+	   If bBlockingRead is true, waits until a key is available.
+	   Consumes and decodes one key when one is available.
+	   Updates lastKeyInfo and returns a const reference to it.
+	   isKeyPressed is true when a key was consumed.
+	   isKeyJustPressed is true when that key was not already pressed
+	   with the same code on the previous sample. */
+	const KeyInfo& readKey(bool bBlockingRead)
+	{
+		if (!bBlockingRead && !keyPressed())
+		{
+			lastKeyInfo.key = KEY_NONE;
+			lastKeyInfo.isKeyPressed = false;
+			lastKeyInfo.isKeyJustPressed = false;
+			return lastKeyInfo;
+		}
+
+		int key = getKey();
+		lastKeyInfo.isKeyJustPressed = !lastKeyInfo.isKeyPressed || key != lastKeyInfo.key;
+		lastKeyInfo.key = key;
+		lastKeyInfo.isKeyPressed = true;
+		return lastKeyInfo;
+	}
+
+private:
+	/* Latest sample from readKey. Starts as KEY_NONE, not pressed. */
+	KeyInfo lastKeyInfo{KEY_NONE, false, false};
+
 	/* True when a key is waiting. Does not consume it. */
 	bool keyPressed()
 	{
@@ -143,15 +178,6 @@ public:
 #endif
 	}
 
-	/* If a key is waiting, write it to key and return true. */
-	bool getKeyIfPresseed(int& key)
-	{
-		if (!keyPressed()) return false;
-		key = getKey();
-		return true;
-	}
-
-private:
 	/* Enter arrives as '\n' or '\r'. Backspace arrives as 8 or 127 (DEL). */
 	static int normalizeChar(int c)
 	{
