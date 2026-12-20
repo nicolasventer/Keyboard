@@ -292,25 +292,29 @@ static int get_key(void)
 /* Latest sample from read_key. Starts as KEY_NONE, not pressed. */
 static struct KeyInfo last_key_info = { KEY_NONE, false, false };
 
+/* Last consumed key. Unchanged when no key is waiting. Starts as KEY_NONE. */
+static int last_key_pressed = KEY_NONE;
+
 /* If b_blocking_read is false, returns immediately when no key is waiting.
    If b_blocking_read is true, waits until a key is available.
    Consumes and decodes one key when one is available.
    Updates last_key_info and returns a const pointer to it.
    is_key_pressed is true when a key was consumed.
-   is_key_just_pressed is true when that key was not already pressed
-   with the same code on the previous sample. */
+   is_key_newly_pressed is true when that key differs from last_key_pressed.
+   last_key_pressed is not updated when no key is waiting. */
 const struct KeyInfo* read_key(bool b_blocking_read)
 {
 	if (!b_blocking_read && !key_pressed())
 	{
 		last_key_info.key = KEY_NONE;
 		last_key_info.is_key_pressed = false;
-		last_key_info.is_key_just_pressed = false;
+		last_key_info.is_key_newly_pressed = false;
 		return &last_key_info;
 	}
 
 	int key = get_key();
-	last_key_info.is_key_just_pressed = !last_key_info.is_key_pressed || key != last_key_info.key;
+	last_key_info.is_key_newly_pressed = key != last_key_pressed;
+	last_key_pressed = key;
 	last_key_info.key = key;
 	last_key_info.is_key_pressed = true;
 	return &last_key_info;

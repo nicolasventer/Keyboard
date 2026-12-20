@@ -82,7 +82,7 @@ struct KeyInfo
 {
 	int key;
 	bool isKeyPressed;
-	bool isKeyJustPressed;
+	bool isKeyNewlyPressed;
 };
 
 class Keyboard
@@ -124,20 +124,21 @@ public:
 	   Consumes and decodes one key when one is available.
 	   Updates lastKeyInfo and returns a const reference to it.
 	   isKeyPressed is true when a key was consumed.
-	   isKeyJustPressed is true when that key was not already pressed
-	   with the same code on the previous sample. */
+	   isKeyNewlyPressed is true when that key differs from lastKeyPressed.
+	   lastKeyPressed is not updated when no key is waiting. */
 	const KeyInfo& readKey(bool bBlockingRead)
 	{
 		if (!bBlockingRead && !keyPressed())
 		{
 			lastKeyInfo.key = KEY_NONE;
 			lastKeyInfo.isKeyPressed = false;
-			lastKeyInfo.isKeyJustPressed = false;
+			lastKeyInfo.isKeyNewlyPressed = false;
 			return lastKeyInfo;
 		}
 
 		int key = getKey();
-		lastKeyInfo.isKeyJustPressed = !lastKeyInfo.isKeyPressed || key != lastKeyInfo.key;
+		lastKeyInfo.isKeyNewlyPressed = key != lastKeyPressed;
+		lastKeyPressed = key;
 		lastKeyInfo.key = key;
 		lastKeyInfo.isKeyPressed = true;
 		return lastKeyInfo;
@@ -146,6 +147,9 @@ public:
 private:
 	/* Latest sample from readKey. Starts as KEY_NONE, not pressed. */
 	KeyInfo lastKeyInfo{KEY_NONE, false, false};
+
+	/* Last consumed key. Unchanged when no key is waiting. Starts as KEY_NONE. */
+	int lastKeyPressed = KEY_NONE;
 
 	/* True when a key is waiting. Does not consume it. */
 	bool keyPressed()

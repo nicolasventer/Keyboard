@@ -42,7 +42,7 @@ struct KeyInfo
 {
 	int key;
 	bool is_key_pressed;
-	bool is_key_just_pressed;
+	bool is_key_newly_pressed;
 };
 
 #ifndef _WIN32
@@ -62,8 +62,8 @@ void keyboard_cleanup(void);
    Consumes and decodes one key when one is available.
    Updates the stored sample and returns a const pointer to it.
    is_key_pressed is true when a key was consumed.
-   is_key_just_pressed is true when that key was not already pressed
-   with the same code on the previous sample. */
+   is_key_newly_pressed is true when that key differs from last_key_pressed.
+   last_key_pressed is not updated when no key is waiting. */
 const struct KeyInfo* read_key(bool b_blocking_read);
 
 /* Name of a special key, or NULL for a printable character. */

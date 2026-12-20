@@ -56,7 +56,7 @@ struct KeyInfo
 {
 	int key;
 	bool isKeyPressed;
-	bool isKeyJustPressed;
+	bool isKeyNewlyPressed;
 };
 
 // On POSIX, leaves canonical mode and turns echo off, and saves the previous
@@ -68,8 +68,8 @@ Keyboard::Keyboard();
 // Consumes and decodes one key when one is available.
 // Updates the stored sample and returns a const reference to it.
 // isKeyPressed is true when a key was consumed.
-// isKeyJustPressed is true when that key was not already pressed
-// with the same code on the previous sample.
+// isKeyNewlyPressed is true when that key differs from the last consumed key.
+// The last consumed key is not updated when no key is waiting.
 const KeyInfo& Keyboard::readKey(bool bBlockingRead);
 
 // Restores the terminal settings saved by the constructor. The destructor calls this.
@@ -130,7 +130,7 @@ struct KeyInfo
 {
 	int key;
 	bool is_key_pressed;
-	bool is_key_just_pressed;
+	bool is_key_newly_pressed;
 };
 
 /* On POSIX, leaves canonical mode and turns echo off, and saves the previous
@@ -142,8 +142,8 @@ void keyboard_init(void);
    Consumes and decodes one key when one is available.
    Updates the stored sample and returns a const pointer to it.
    is_key_pressed is true when a key was consumed.
-   is_key_just_pressed is true when that key was not already pressed
-   with the same code on the previous sample. */
+   is_key_newly_pressed is true when that key differs from the last consumed key.
+   The last consumed key is not updated when no key is waiting. */
 const struct KeyInfo* read_key(bool b_blocking_read);
 
 /* Restores the terminal settings saved by keyboard_init.
