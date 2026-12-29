@@ -43,11 +43,15 @@ enum Key
 	KEY_F12
 };
 
-/* Name of a special key, or nullptr for a printable character. */
+/* Name of a key. KEY_NONE is "None". Any key not in the enum is a
+   one-character string. */
 inline const char* keyToString(int key)
 {
+	static char keyChar[] = "_";
+
 	switch (key)
 	{
+	case KEY_NONE: return "None";
 	case KEY_ESC: return "Esc";
 	case KEY_ENTER: return "Enter";
 	case KEY_BACKSPACE: return "Backspace";
@@ -74,7 +78,9 @@ inline const char* keyToString(int key)
 	case KEY_F10: return "F10";
 	case KEY_F11: return "F11";
 	case KEY_F12: return "F12";
-	default: return nullptr;
+	default:
+		keyChar[0] = static_cast<char>(key);
+		return keyChar;
 	}
 }
 

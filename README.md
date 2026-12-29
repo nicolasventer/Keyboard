@@ -39,10 +39,7 @@ int main()
 		if (info.key == KEY_ESC) break;
 		if (info.key == KEY_NONE) continue;
 
-		if (const char* name = keyToString(info.key))
-			std::cout << "Key pressed: " << name << std::endl;
-		else
-			std::cout << "Key pressed: " << static_cast<char>(info.key) << std::endl;
+		std::cout << "Key pressed: " << keyToString(info.key) << std::endl;
 	}
 
 	return 0;
@@ -79,7 +76,8 @@ void Keyboard::cleanup();
 // On Windows this member is not declared.
 static int Keyboard::ESCAPE_TIMEOUT_MS;
 
-// Name of a control or special key, or nullptr for a printable character.
+// Name of a key. KEY_NONE is "None". Any key not in the enum is a
+// one-character string.
 const char* keyToString(int key);
 ```
 
@@ -110,11 +108,7 @@ int main(void)
 		if (info->key == KEY_ESC) break;
 		if (info->key == KEY_NONE) continue;
 
-		const char* name = key_to_string(info->key);
-		if (name != NULL)
-			printf("Key pressed: %s\n", name);
-		else
-			printf("Key pressed: %c\n", info->key);
+		printf("Key pressed: %s\n", key_to_string(info->key));
 	}
 
 	keyboard_cleanup();
@@ -154,7 +148,8 @@ void keyboard_cleanup(void);
    On Windows this variable is not declared. */
 int ESCAPE_TIMEOUT_MS;
 
-/* Name of a control or special key, or NULL for a printable character. */
+/* Name of a key. KEY_NONE is "None". Any key not in the enum is a
+   one-character string. */
 const char* key_to_string(int key);
 ```
 

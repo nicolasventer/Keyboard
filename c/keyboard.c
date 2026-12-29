@@ -14,11 +14,15 @@ static struct termios oldt;
 int ESCAPE_TIMEOUT_MS = 50;
 #endif
 
-/* Name of a special key, or NULL for a printable character. */
+/* Name of a key. KEY_NONE is "None". Any key not in the enum is a
+   one-character string. */
 const char* key_to_string(int key)
 {
+	static char key_char[] = "_";
+
 	switch (key)
 	{
+	case KEY_NONE:		return "None";
 	case KEY_ESC:		return "Esc";
 	case KEY_ENTER:		return "Enter";
 	case KEY_BACKSPACE: return "Backspace";
@@ -45,7 +49,9 @@ const char* key_to_string(int key)
 	case KEY_F10:		return "F10";
 	case KEY_F11:		return "F11";
 	case KEY_F12:		return "F12";
-	default:			return NULL;
+	default:
+		key_char[0] = (char)key;
+		return key_char;
 	}
 }
 

@@ -13,10 +13,7 @@ int main()
 		if (info.key == KEY_ESC) break;
 		if (info.key == KEY_NONE) continue;
 
-		if (const char* name = keyToString(info.key))
-			std::cout << "Key pressed: " << name << std::endl;
-		else
-			std::cout << "Key pressed: " << static_cast<char>(info.key) << std::endl;
+		std::cout << "Key pressed: " << keyToString(info.key) << std::endl;
 	}
 
 	return 0;

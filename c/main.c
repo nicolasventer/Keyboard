@@ -13,11 +13,7 @@ int main(void)
 		if (info->key == KEY_ESC) break;
 		if (info->key == KEY_NONE) continue;
 
-		const char* name = key_to_string(info->key);
-		if (name != NULL)
-			printf("Key pressed: %s\n", name);
-		else
-			printf("Key pressed: %c\n", info->key);
+		printf("Key pressed: %s\n", key_to_string(info->key));
 	}
 
 	keyboard_cleanup();

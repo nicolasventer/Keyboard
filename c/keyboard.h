@@ -66,7 +66,8 @@ void keyboard_cleanup(void);
    last_key_pressed is not updated when no key is waiting. */
 const struct KeyInfo* read_key(bool b_blocking_read);
 
-/* Name of a special key, or NULL for a printable character. */
+/* Name of a key. KEY_NONE is "None". Any key not in the enum is a
+   one-character string. */
 const char* key_to_string(int key);
 
 #endif // KEYBOARD_H
